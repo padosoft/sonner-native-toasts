@@ -1,6 +1,11 @@
 import * as React from 'react';
 import { Platform, useWindowDimensions, type ViewStyle } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  useCompetingGestures,
+  usePanGesture,
+  useTapGesture,
+} from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   LinearTransition,
@@ -51,16 +56,16 @@ export const ToastSwipeHandler: React.FC<
   } = useToastContext();
   const position = positionProps || positionCtx;
 
-  const pan = Gesture.Pan()
-    .onBegin(() => {
+  const pan = usePanGesture({
+    onBegin: () => {
       'worklet';
 
       if (!enabled) {
         return;
       }
       runOnJS(onBegin)();
-    })
-    .onChange((event) => {
+    },
+    onUpdate: (event) => {
       'worklet';
 
       if (!enabled) {
@@ -84,8 +89,8 @@ export const ToastSwipeHandler: React.FC<
           translate.value = elasticResistance(rawTranslation);
         }
       }
-    })
-    .onFinalize(() => {
+    },
+    onFinalize: () => {
       'worklet';
 
       if (!enabled) {
@@ -155,14 +160,19 @@ export const ToastSwipeHandler: React.FC<
       }
 
       runOnJS(onFinalize)();
-    });
-
-  const tap = Gesture.Tap().onEnd((event) => {
-    'worklet';
-    if (onPress) {
-      runOnJS(onPress)({ x: event.x, y: event.y });
-    }
+    },
   });
+
+  const tap = useTapGesture({
+    onDeactivate: (event) => {
+      'worklet';
+      if (onPress) {
+        runOnJS(onPress)({ x: event.x, y: event.y });
+      }
+    },
+  });
+
+  const gesture = useCompetingGestures(tap, pan);
 
   const isAndroid = Platform.OS === 'android';
   const animatedStyle = useAnimatedStyle(() => {
@@ -191,7 +201,7 @@ export const ToastSwipeHandler: React.FC<
   }, [direction, translate, windowWidth]);
 
   return (
-    <GestureDetector gesture={Gesture.Race(tap, pan)}>
+    <GestureDetector gesture={gesture}>
       <Animated.View
         style={[
           animatedStyle,
