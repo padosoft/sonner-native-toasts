@@ -101,49 +101,12 @@ jest.mock('react-native-svg', () => {
   };
 });
 
-// Mock react-native-gesture-handler
+// Mock react-native-gesture-handler (v3 hook API)
 jest.mock('react-native-gesture-handler', () => {
-  const createChainablePanMock = () => {
-    const mock: Record<string, jest.Mock> = {};
-    const chainable = (name: string) => {
-      mock[name] = jest.fn(() => mock);
-    };
-    chainable('onBegin');
-    chainable('onChange');
-    chainable('onFinalize');
-    chainable('onEnd');
-    chainable('onStart');
-    chainable('onUpdate');
-    chainable('enabled');
-    chainable('activeOffsetX');
-    chainable('activeOffsetY');
-    chainable('failOffsetX');
-    chainable('failOffsetY');
-    chainable('minDistance');
-    return mock;
-  };
-
-  const createChainableTapMock = () => {
-    const mock: Record<string, jest.Mock> = {};
-    const chainable = (name: string) => {
-      mock[name] = jest.fn(() => mock);
-    };
-    chainable('onEnd');
-    chainable('onStart');
-    chainable('onBegin');
-    chainable('onFinalize');
-    chainable('enabled');
-    chainable('maxDuration');
-    chainable('numberOfTaps');
-    return mock;
-  };
-
   return {
-    Gesture: {
-      Pan: jest.fn(() => createChainablePanMock()),
-      Tap: jest.fn(() => createChainableTapMock()),
-      Race: jest.fn(),
-    },
+    usePanGesture: jest.fn(() => ({})),
+    useTapGesture: jest.fn(() => ({})),
+    useCompetingGestures: jest.fn(() => ({})),
     GestureDetector: ({ children }: { children: React.ReactNode }) => children,
   };
 });
